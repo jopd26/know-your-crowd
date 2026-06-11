@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Know Your Crowd! 🎤</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d1a;--card:#14142a;--card2:#1c1c38;--border:#2a2a50;
+  --accent:#7c6fff;--accent2:#a78bfa;--gold:#fbbf24;
+  --green:#4ade80;--red:#f87171;--pink:#f472b6;
+  --text:#f0eeff;--muted:#9490b5;
+}
+html,body{min-height:100%;background:var(--bg);color:var(--text);
+  font-family:'Nunito',sans-serif;
+  background-image:radial-gradient(ellipse at 15% 15%,rgba(124,111,255,.12) 0,transparent 55%),
+    radial-gradient(ellipse at 85% 85%,rgba(167,139,250,.08) 0,transparent 55%);
+}
+body{display:flex;flex-direction:column;align-items:center;padding:0 16px 60px}
+
+/* ── Screen ── */
+.screen{width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center;padding-top:28px}
+.screen.fade{animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Card ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;width:100%;margin-bottom:16px}
+
+/* ── Host bubble ── */
+.host-wrap{display:flex;align-items:flex-start;gap:12px;margin-bottom:22px}
+.host-icon{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#7c6fff,#f472b6);
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 0 20px rgba(124,111,255,.4)}
+.host-bubble{background:var(--card2);border:1px solid var(--border);border-radius:0 16px 16px 16px;
+  padding:12px 16px;font-size:15px;line-height:1.6;flex:1}
+.host-name{font-size:11px;font-weight:800;color:var(--accent2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+
+/* ── Typography ── */
+.game-title{font-size:clamp(40px,9vw,68px);font-weight:900;text-align:center;line-height:1;margin-bottom:6px}
+.game-title span{background:linear-gradient(135deg,#fbbf24,#f472b6,#7c6fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subtitle{color:var(--muted);text-align:center;font-size:15px;font-weight:600;margin-bottom:28px;max-width:400px}
+.section-label{font-size:11px;font-weight:800;color:var(--accent2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+
+/* ── Inputs ── */
+input[type=text]{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--border);
+  border-radius:12px;padding:14px 18px;color:var(--text);font-size:17px;font-family:inherit;
+  outline:none;transition:border-color .2s;margin-bottom:12px}
+input[type=text]:focus{border-color:var(--accent)}
+input[type=text]::placeholder{color:var(--muted)}
+textarea{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--border);
+  border-radius:12px;padding:14px 18px;color:var(--text);font-size:15px;font-family:inherit;
+  outline:none;transition:border-color .2s;resize:none;min-height:90px;margin-bottom:12px}
+textarea:focus{border-color:var(--accent)}
+textarea::placeholder{color:var(--muted)}
+
+/* ── Buttons ── */
+.btn{width:100%;padding:15px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,#7c6fff,#a78bfa);color:#fff;
+  font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;
+  transition:opacity .15s,transform .1s;margin-top:4px}
+.btn:hover{opacity:.9;transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.btn-ghost{padding:12px 24px;border:1.5px solid var(--border);border-radius:12px;
+  background:transparent;color:var(--muted);font-size:14px;font-weight:700;
+  font-family:inherit;cursor:pointer;transition:all .15s}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent2)}
+
+/* ── Num selector ── */
+.num-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+.num-btn{width:52px;height:52px;border-radius:12px;border:1.5px solid var(--border);
+  background:var(--card2);color:var(--text);font-size:19px;font-weight:800;
+  font-family:inherit;cursor:pointer;transition:all .15s}
+.num-btn:hover{border-color:var(--accent);color:var(--accent2)}
+.num-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ── Avatars ── */
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:17px;font-weight:900;flex-shrink:0}
+.avatar-sm{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:900;flex-shrink:0}
+
+/* ── Privacy screen ── */
+.privacy-name{font-size:clamp(44px,10vw,72px);font-weight:900;text-align:center;margin:20px 0;
+  background:linear-gradient(135deg,#fbbf24,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.privacy-lock{font-size:56px;margin-bottom:4px;text-align:center}
+
+/* ── Question dots ── */
+.q-dots{display:flex;gap:7px;margin-bottom:18px}
+.q-dot{width:10px;height:10px;border-radius:50%;background:var(--border);transition:background .25s}
+.q-dot.done{background:var(--accent)}
+.q-dot.current{background:var(--accent2);box-shadow:0 0 6px var(--accent2)}
+
+/* ── Progress bar ── */
+.prog-bar{height:5px;background:var(--border);border-radius:100px;overflow:hidden;margin-bottom:20px}
+.prog-fill{height:100%;background:linear-gradient(90deg,#7c6fff,#a78bfa);border-radius:100px;transition:width .4s}
+
+/* ── Answer cards ── */
+.answer-cards{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.ans-card{display:flex;align-items:center;gap:12px;padding:13px 15px;
+  background:var(--card2);border:2px solid var(--border);border-radius:12px;
+  cursor:pointer;transition:all .15s;user-select:none}
+.ans-card:hover{border-color:var(--accent)}
+.ans-card.selected{border-color:var(--accent);background:rgba(124,111,255,.15)}
+.ans-card .ans-lbl{width:26px;height:26px;border-radius:7px;background:rgba(124,111,255,.2);
+  border:1px solid rgba(124,111,255,.4);display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:var(--accent2);flex-shrink:0}
+.ans-card .ans-text{flex:1;font-size:14px;line-height:1.4;font-weight:600}
+.ans-badge{padding:3px 10px;border-radius:100px;font-size:12px;font-weight:700;white-space:nowrap}
+
+/* ── Player buttons ── */
+.player-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.pl-btn{padding:8px 16px;border-radius:100px;border:2px solid;font-size:13px;
+  font-weight:700;font-family:inherit;cursor:pointer;transition:all .15s}
+.pl-btn.used{opacity:.45}
+.pl-btn:disabled{cursor:not-allowed;opacity:.3}
+
+/* ── Result items ── */
+.result-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;
+  border-radius:10px;margin-bottom:8px;font-size:14px}
+.result-item.correct{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3)}
+.result-item.wrong{background:rgba(248,113,113,.09);border:1px solid rgba(248,113,113,.25)}
+
+/* ── Scoreboard ── */
+.score-row{display:flex;align-items:center;gap:10px;padding:10px 14px;
+  border-radius:10px;margin-bottom:6px;background:var(--card2)}
+.score-row.leader{background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.25)}
+.score-rank{font-size:16px;width:24px;text-align:center;flex-shrink:0}
+.score-name{flex:1;font-weight:700;font-size:14px}
+.score-pts{font-weight:800;font-size:15px}
+
+/* ── Tip ── */
+.tip{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 4px;font-weight:600}
+
+/* ── Confetti ── */
+.confetti-bit{position:fixed;pointer-events:none;animation:cfall linear forwards}
+@keyframes cfall{to{transform:translateY(110vh) rotate(800deg);opacity:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ─────────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────────
+const Q_POOL = [
+  "What's your biggest fear?",
+  "Describe yourself in exactly 3 words",
+  "What's your guiltiest pleasure?",
+  "If you could have any superpower, what and why?",
+  "What would your last meal on earth be?",
+  "What do you secretly judge people for?",
+  "What's the most embarrassing thing that's happened to you?",
+  "What's one thing nobody knows about you?",
+  "If you could eat only one food forever, what would it be?",
+  "What do you do when absolutely nobody is watching?",
+  "What's your most unpopular opinion?",
+  "If you could live in any time period, when would it be?",
+  "What's one skill you wish you had but don't?",
+  "Describe your perfect Saturday in one sentence",
+  "What would the title of your autobiography be?",
+  "What animal best represents your personality, and why?",
+];
+
+const COLORS = ['#7c6fff','#f472b6','#4ade80','#fb923c','#60a5fa','#facc15','#e879f9','#2dd4bf'];
+const RANKS  = ['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣'];
+
+const JOSH_LINES = [
+  "Interesting energy from {name} today... very colourful. 🌈",
+  "The audience is looking at {name} in a very specific way right now. 👀",
+  "{name} really committed to those answers. Bold. Very bold. 💅",
+  "The host has seen a LOT of contestants. {name} is... memorable. 🏳️‍🌈",
+  "{name} is really in touch with their feelings. Deeply, deeply in touch. 😏",
+  "Our magsasaka friend {name} brings a truly unique energy to this stage. 🌾✨",
+  "{name} presenting themselves bravely to the world. The world sees you. 🏳️‍🌈",
+  "Never change, {name}. In fact, maybe change a little. Actually no, don't. 🌈",
+];
+
+const GAMER_LINES = [
+  "Absolute GAMING GENIUS from {name} right there. The crowd is in AWE. 🎮",
+  "{name} — methodical, precise, dominant. Pro player energy detected. 🏆",
+  "Someone alert the scouts! {name} is built completely different. ✨",
+  "Pro gamer IQ from {name}. The stats speak for themselves. 📊",
+  "{name} reads this game like a mini-map. Always five moves ahead. 🗺️",
+  "The LEGEND himself — {name}. Elite-tier performance, absolutely no notes. 👑",
+  "Coaches worldwide are watching {name} right now and crying tears of admiration. 🎮",
+  "{name} is basically what happens when you max out every stat. Respect. 🏅",
+];
+
+const RANDOM_LINES = [
+  "A solid performance from {name}! Their mum would be... moderately proud.",
+  "Ah, {name}. An enigma wrapped in a mystery wrapped in a person.",
+  "The vibes are checked. {name} continues to be a person. ✅",
+  "{name} playing this like their life depends on it. Respect the dedication.",
+  "Not many people know this, but {name} once... the host is legally unable to say.",
+  "The host consulted the spirits. They said {name} is 'fine. Just fine.'",
+  "Science cannot explain {name}. The host can't either. Moving on.",
+  "If {name} were a weather forecast: partly cloudy, chance of chaos.",
+  "The studio audience has strong feelings about {name}. Strong, wordless feelings.",
+  "Every answer {name} gave was quite the journey. Quite the journey indeed.",
+  "The host rates {name}'s round: 7 out of 10. Points lost for raw chaos.",
+  "{name} bringing a certain je ne sais quoi to these proceedings today.",
+];
+
+function comment(name) {
+  const n = name.toLowerCase().trim();
+  let pool;
+  if (/\bjosh(ua)?\b|\bmagsasaka\b/.test(n)) pool = JOSH_LINES;
+  else if (/\boliver\b|\bdoc\b/.test(n))       pool = GAMER_LINES;
+  else                                          pool = RANDOM_LINES;
+  return pool[Math.floor(Math.random() * pool.length)].replace(/{name}/g, name);
+}
+
+function pickQs(n) {
+  const pool = [...Q_POOL];
+  return Array.from({length: n}, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+}
+function shuffle(a) {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+function color(i)   { return COLORS[i % COLORS.length]; }
+function letter(i)  { return G.players[i].name[0].toUpperCase(); }
+function av(i, sm)  {
+  const c = color(i), l = letter(i), cls = sm ? 'avatar-sm' : 'avatar';
+  return `<div class="${cls}" style="background:${c};color:#fff">${l}</div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+const G = {
+  phase: 'welcome',
+  numPlayers: 4,
+  numQs: 4,
+  players: [],       // [{name, answers:[]}]
+  questions: [],
+  scores: {},
+  // setup
+  setupPIdx: 0,
+  setupQIdx: 0,
+  // match
+  turnPIdx: 0,
+  turnQIdx: 0,
+  shuffled: [],      // [{text, playerName}] for current match Q
+  selAns: null,
+  assigns: {},       // ansIdx -> playerName
+  lastRes: null,     // {items:[{text,assigned,actual}], pts}
+  sideNote: '',
+};
+
+// ─────────────────────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────────────────────
+function render() {
+  const app = document.getElementById('app');
+  const sc = document.createElement('div');
+  sc.className = 'screen fade';
+  const map = {
+    welcome:       sWelcome,
+    nameEntry:     sNameEntry,
+    qaPrivacy:     sQaPrivacy,
+    qaSession:     sQaSession,
+    gameIntro:     sGameIntro,
+    matchPrivacy:  sMatchPrivacy,
+    matchQ:        sMatchQ,
+    qResult:       sQResult,
+    turnSum:       sTurnSum,
+    results:       sResults,
+  };
+  sc.innerHTML = (map[G.phase] || (() => ''))();
+  app.innerHTML = '';
+  app.appendChild(sc);
+  const inp = sc.querySelector('input[type=text],textarea');
+  if (inp) setTimeout(() => inp.focus(), 60);
+}
+
+// ─────────────────────────────────────────────────────────────
+// SCREENS
+// ─────────────────────────────────────────────────────────────
+function sWelcome() {
+  const nums = [2,3,4,5,6,7,8];
+  return `
+    <div style="text-align:center;padding-top:8px;margin-bottom:4px">
+      <div style="font-size:52px;margin-bottom:2px">🎤</div>
+      <div class="game-title"><span>KNOW YOUR<br>CROWD</span></div>
+      <div class="subtitle">The ultimate "How well do you know each other?" game!</div>
+    </div>
+    <div class="card">
+      <div class="host-wrap">
+        <div class="host-icon">🎤</div>
+        <div class="host-bubble">
+          <div class="host-name">Alex · Host</div>
+          Welcome, everyone! How many contestants are playing today?
+        </div>
+      </div>
+      <div class="section-label">Number of players</div>
+      <div class="num-row">
+        ${nums.map(n=>`<button class="num-btn${G.numPlayers===n?' active':''}" onclick="G.numPlayers=${n};render()">${n}</button>`).join('')}
+      </div>
+      <button class="btn" onclick="startSetup()">Let's Play! 🎉</button>
+    </div>`;
+}
+
+function sNameEntry() {
+  const i = G.setupPIdx;
+  const pct = Math.round(i / G.numPlayers * 100);
+  return `
+    <div class="card">
+      <div class="host-wrap">
+        <div class="host-icon">🎤</div>
+        <div class="host-bubble">
+          <div class="host-name">Alex · Host</div>
+          Player ${i+1} of ${G.numPlayers}, step right up! What's your name?
+        </div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <input type="text" id="nameIn" placeholder="Your name…" maxlength="24"
+        onkeydown="if(event.key==='Enter')doName()"/>
+      <button class="btn" onclick="doName()">Next →</button>
+    </div>`;
+}
+
+function sQaPrivacy() {
+  const p = G.players[G.setupPIdx];
+  return `
+    <div class="card" style="text-align:center">
+      <div class="privacy-lock">🔒</div>
+      <div style="color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px">Pass the device to</div>
+      <div class="privacy-name">${p.name}</div>
+      <div style="color:var(--muted);font-size:14px;margin-bottom:24px">Everyone else — no peeking! 🙈</div>
+      <button class="btn" onclick="enterQaSession()">I'm Ready! ✋</button>
+    </div>`;
+}
+
+function sQaSession() {
+  const p = G.players[G.setupPIdx];
+  const q = G.questions[G.setupQIdx];
+  const dots = G.questions.map((_,i) =>
+    `<div class="q-dot${i<G.setupQIdx?' done':i===G.setupQIdx?' current':''}"></div>`
+  ).join('');
+  return `
+    <div class="card">
+      <div class="host-wrap">
+        <div class="host-icon">🎤</div>
+        <div class="host-bubble">
+          <div class="host-name">Alex · Host</div>
+          Hey ${p.name}! Here's your question:
+        </div>
+      </div>
+      <div class="q-dots">${dots}</div>
+      <div style="font-size:19px;font-weight:800;line-height:1.4;margin-bottom:20px">"${q}"</div>
+      <textarea id="ansIn" placeholder="Type your honest answer here…" maxlength="160"></textarea>
+      <button class="btn" onclick="doAnswer()">
+        ${G.setupQIdx < G.questions.length-1 ? 'Next Question →' : 'Done! ✅'}
+      </button>
+    </div>`;
+}
+
+function sGameIntro() {
+  const rows = G.players.map((p,i) => `
+    <div class="score-row">
+      <div class="score-rank">👤</div>
+      ${av(i,true)}
+      <div class="score-name">${p.name}</div>
+      <div class="score-pts" style="color:var(--muted)">0 pts</div>
+    </div>`).join('');
+  return `
+    <div style="text-align:center;width:100%;margin-bottom:20px">
+      <div style="font-size:52px;margin-bottom:6px">🎮</div>
+      <div style="font-size:28px;font-weight:900;margin-bottom:6px">LET THE GAME BEGIN!</div>
+      <div style="color:var(--muted);font-size:15px">Time to find out who really knows each other…</div>
+    </div>
+    <div class="card">
+      <div class="host-wrap">
+        <div class="host-icon">🎤</div>
+        <div class="host-bubble">
+          <div class="host-name">Alex · Host</div>
+          Here's how it works:<br><br>
+          🎯 Each player takes a turn.<br>
+          📖 I'll show a question and the other players' answers — shuffled!<br>
+          🧩 Match each answer to who wrote it.<br>
+          ⭐ 1 point per correct match. Highest score wins!
+        </div>
+      </div>
+      <div class="section-label" style="margin-bottom:10px">Contestants</div>
+      ${rows}
+      <button class="btn" style="margin-top:16px" onclick="startMatch()">Start! 🚀</button>
+    </div>`;
+}
+
+function sMatchPrivacy() {
+  const p = G.players[G.turnPIdx];
+  return `
+    <div class="card" style="text-align:center">
+      <div class="privacy-lock">🎯</div>
+      <div style="color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px">It's time for</div>
+      <div class="privacy-name">${p.name}</div>
+      <div style="color:var(--muted);font-size:14px;margin-bottom:24px">Others, no peeking! 🙈</div>
+      <button class="btn" onclick="enterMatchQ()">I'm Ready! Let's Go! 🎮</button>
+    </div>`;
+}
+
+function sMatchQ() {
+  const p    = G.players[G.turnPIdx];
+  const q    = G.questions[G.turnQIdx];
+  const others = G.players.filter((_,i) => i !== G.turnPIdx);
+  const pts  = G.scores[p.name] || 0;
+  const usedNames = new Set(Object.values(G.assigns));
+  const allAssigned = Object.keys(G.assigns).length === G.shuffled.length;
+
+  const dots = G.questions.map((_,i) =>
+    `<div class="q-dot${i<G.turnQIdx?' done':i===G.turnQIdx?' current':''}"></div>`
+  ).join('');
+
+  const cards = G.shuffled.map((a,i) => {
+    const aName = G.assigns[i];
+    let badge = '';
+    if (aName) {
+      const oi = G.players.findIndex(x => x.name === aName);
+      badge = `<span class="ans-badge" style="background:${color(oi)}22;color:${color(oi)};border:1px solid ${color(oi)}55">${aName}</span>`;
+    }
+    const sel = G.selAns === i;
+    return `<div class="ans-card${sel?' selected':''}" onclick="selAnswer(${i})">
+      <div class="ans-lbl">${String.fromCharCode(65+i)}</div>
+      <div class="ans-text">"${a.text}"</div>
+      ${badge}
+    </div>`;
+  }).join('');
+
+  const plBtns = others.map(op => {
+    const oi = G.players.indexOf(op);
+    const c  = color(oi);
+    const used = usedNames.has(op.name);
+    const dis  = G.selAns === null;
+    return `<button class="pl-btn${used?' used':''}"
+      style="border-color:${c};color:${c};background:${used?c+'18':'transparent'}"
+      ${dis?'disabled':''}
+      onclick="assignPlayer('${op.name}')">${op.name}</button>`;
+  }).join('');
+
+  return `
+    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:10px">
+        ${av(G.turnPIdx, true)}
+        <span style="font-weight:800;font-size:15px">${p.name}'s Turn</span>
+      </div>
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:100px;padding:5px 13px;font-size:13px;font-weight:700">
+        ⭐ ${pts} pts
+      </div>
+    </div>
+    <div class="card">
+      <div class="q-dots">${dots}</div>
+      <div class="host-wrap">
+        <div class="host-icon">🎤</div>
+        <div class="host-bubble">
+          <div class="host-name">Alex · Host</div>
+          Q${G.turnQIdx+1} of ${G.questions.length}: <strong>"${q}"</strong>
+        </div>
+      </div>
+      <div class="tip">${G.selAns===null
+        ? '👆 Tap an answer to select it, then tap the player who wrote it'
+        : '✅ Now tap the player who wrote that answer'}</div>
+      <div class="answer-cards">${cards}</div>
+      <div class="player-btns">${plBtns}</div>
+      <button class="btn" style="margin-top:16px" ${allAssigned?'':'disabled'} onclick="submitMatchQ()">
+        ${G.turnQIdx < G.questions.length-1 ? 'Submit & Next Question →' : 'Submit Final Answer! 🏁'}
+      </button>
+    </div>`;
+}
+
+function sQResult() {
+  const res = G.lastRes;
+  const q   = G.questions[G.turnQIdx - 1];
+  const isDone = G.turnQIdx >= G.questions.length;
+
+  const items = res.items.map(r => {
+    const correct = r.assigned === r.actual;
+    const ai = G.players.findIndex(x => x.name === r.actual);
+    const wi = G.players.findIndex(x => x.name === r.assigned);
+    return `<div class="result-item ${correct?'correct':'wrong'}">
+      <span style="font-size:20px">${correct?'✅':'❌'}</span>
+      <div style="flex:1">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:3px">"${r.text}"</div>
+        <div style="font-size:14px;font-weight:700">
+          You said: <span style="color:${color(wi)}">${r.assigned}</span>
+          ${!correct ? ` · Actually: <span style="color:${color(ai)}">${r.actual}</span>` : ' · Correct! ✓'}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const p = res.items.length;
+  const c = res.pts;
+  return `
+    <div class="card">
+      <div class="host-wrap">
+        <div class="host-icon">🎤</div>
+        <div class="host-bubble">
+          <div class="host-name">Alex · Host</div>
+          Results for: <strong>"${q}"</strong>
+        </div>
+      </div>
+      ${items}
+      <div style="text-align:center;padding:18px;background:var(--card2);border-radius:12px;margin:16px 0">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:4px">You matched</div>
+        <div style="font-size:44px;font-weight:900;color:${c===p?'var(--green)':c>0?'var(--accent2)':'var(--red)'}">${c}/${p}</div>
+        <div style="font-size:14px;color:var(--muted)">${c===p?'Perfect! 🎉':c>0?'Not bad!':'Ouch...'}</div>
+      </div>
+      <button class="btn" onclick="${isDone ? 'showTurnSum()' : 'enterMatchQ()'}">
+        ${isDone ? 'See My Score →' : 'Next Question →'}
+      </button>
+    </div>`;
+}
+
+function sTurnSum() {
+  const p    = G.players[G.turnPIdx];
+  const pts  = G.scores[p.name] || 0;
+  const c    = color(G.turnPIdx);
+  const isDone = G.turnPIdx >= G.players.length - 1;
+
+  const sorted = [...G.players].sort((a,b) => (G.scores[b.name]||0)-(G.scores[a.name]||0));
+  const rows = sorted.map((sp, rank) => {
+    const si = G.players.indexOf(sp);
+    return `<div class="score-row${rank===0?' leader':''}">
+      <div class="score-rank">${RANKS[rank]}</div>
+      ${av(si,true)}
+      <div class="score-name">${sp.name}</div>
+      <div class="score-pts" style="color:${color(si)}">${G.scores[sp.name]||0} pts</div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="card">
+      <div class="host-wrap">
+        <div class="host-icon">🎤</div>
+        <div class="host-bubble">
+          <div class="host-name">Alex · Host</div>
+          ${G.sideNote}
+        </div>
+      </div>
+      <div style="text-align:center;padding:20px;background:${c}15;border:1px solid ${c}44;border-radius:14px;margin-bottom:20px">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px">
+          ${av(G.turnPIdx, false)}
+          <span style="font-size:17px;font-weight:800">${p.name}</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:2px">scored</div>
+        <div style="font-size:52px;font-weight:900;color:${c}">${pts}</div>
+        <div style="font-size:14px;color:var(--muted)">total points</div>
+      </div>
+      <div class="section-label">Scoreboard</div>
+      ${rows}
+      <button class="btn" style="margin-top:18px" onclick="${isDone ? 'showResults()' : 'nextTurn()'}">
+        ${isDone ? '🏆 Final Results!' : `Pass to ${G.players[G.turnPIdx+1].name} →`}
+      </button>
+    </div>`;
+}
+
+function sResults() {
+  const sorted = [...G.players].sort((a,b) => (G.scores[b.name]||0)-(G.scores[a.name]||0));
+  const winner = sorted[0];
+  const wi     = G.players.indexOf(winner);
+  const tie    = sorted.length > 1 && G.scores[sorted[0].name] === G.scores[sorted[1].name];
+
+  const rows = sorted.map((sp, rank) => {
+    const si = G.players.indexOf(sp);
+    return `<div class="score-row${rank===0?' leader':''}">
+      <div class="score-rank">${RANKS[rank]}</div>
+      ${av(si,true)}
+      <div class="score-name">${sp.name}</div>
+      <div class="score-pts" style="color:${color(si)}">${G.scores[sp.name]||0} pts</div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:60px;margin-bottom:8px">${tie?'🤝':'🏆'}</div>
+      <div style="font-size:clamp(30px,7vw,52px);font-weight:900;line-height:1.1;margin-bottom:8px">
+        ${tie ? "It's a Tie!" : `${winner.name} Wins!`}
+      </div>
+      <div style="color:var(--muted);font-size:15px">
+        ${tie ? 'Great minds think alike!' : `With ${G.scores[winner.name]} points! 🎉`}
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label">Final Scores</div>
+      ${rows}
+      <button class="btn" style="margin-top:20px" onclick="restart()">Play Again! 🔄</button>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// ACTIONS
+// ─────────────────────────────────────────────────────────────
+function startSetup() {
+  G.players = []; G.scores = {}; G.setupPIdx = 0;
+  G.phase = 'nameEntry'; render();
+}
+
+function doName() {
+  const v = (document.getElementById('nameIn')?.value || '').trim();
+  if (!v) return;
+  G.players.push({ name: v, answers: [] });
+  G.setupPIdx++;
+  if (G.setupPIdx < G.numPlayers) {
+    G.phase = 'nameEntry'; render();
+  } else {
+    G.questions = pickQs(G.numQs);
+    G.setupPIdx = 0; G.setupQIdx = 0;
+    G.phase = 'qaPrivacy'; render();
+  }
+}
+
+function enterQaSession() {
+  G.setupQIdx = 0; G.phase = 'qaSession'; render();
+}
+
+function doAnswer() {
+  const v = (document.getElementById('ansIn')?.value || '').trim();
+  if (!v) return;
+  G.players[G.setupPIdx].answers[G.setupQIdx] = v;
+  G.setupQIdx++;
+  if (G.setupQIdx < G.questions.length) {
+    render();
+  } else {
+    G.setupPIdx++;
+    if (G.setupPIdx < G.players.length) {
+      G.setupQIdx = 0; G.phase = 'qaPrivacy';
+    } else {
+      G.phase = 'gameIntro';
+    }
+    render();
+  }
+}
+
+function startMatch() {
+  G.players.forEach(p => G.scores[p.name] = 0);
+  G.turnPIdx = 0; G.turnQIdx = 0;
+  G.phase = 'matchPrivacy'; render();
+}
+
+function enterMatchQ() {
+  if (G.phase === 'matchPrivacy') G.turnQIdx = 0;
+  const others = G.players.filter((_,i) => i !== G.turnPIdx);
+  const qi     = G.turnQIdx;
+  G.shuffled   = shuffle(others.map(p => ({ text: p.answers[qi], playerName: p.name })));
+  G.assigns    = {}; G.selAns = null;
+  G.phase      = 'matchQ'; render();
+}
+
+function selAnswer(i) {
+  G.selAns = G.selAns === i ? null : i; render();
+}
+
+function assignPlayer(name) {
+  if (G.selAns === null) return;
+  // clear any prior assignment to this player
+  for (const k of Object.keys(G.assigns)) {
+    if (G.assigns[k] === name) delete G.assigns[k];
+  }
+  G.assigns[G.selAns] = name;
+  G.selAns = null; render();
+}
+
+function submitMatchQ() {
+  const items = G.shuffled.map((a,i) => ({
+    text: a.text, assigned: G.assigns[i] || '?', actual: a.playerName,
+  }));
+  const pts = items.filter(r => r.assigned === r.actual).length;
+  G.scores[G.players[G.turnPIdx].name] += pts;
+  G.lastRes = { items, pts };
+  G.turnQIdx++;
+  G.phase = 'qResult'; render();
+}
+
+function showTurnSum() {
+  G.sideNote = comment(G.players[G.turnPIdx].name);
+  G.phase = 'turnSum'; render();
+}
+
+function nextTurn() {
+  G.turnPIdx++; G.turnQIdx = 0;
+  G.assigns = {}; G.selAns = null;
+  G.phase = 'matchPrivacy'; render();
+}
+
+function showResults() {
+  G.phase = 'results'; render(); confetti();
+}
+
+function restart() {
+  Object.assign(G, {
+    phase:'welcome', numPlayers:4, numQs:4,
+    players:[], questions:[], scores:{},
+    setupPIdx:0, setupQIdx:0,
+    turnPIdx:0, turnQIdx:0,
+    shuffled:[], selAns:null, assigns:{},
+    lastRes:null, sideNote:'',
+  });
+  render();
+}
+
+// ─────────────────────────────────────────────────────────────
+// CONFETTI
+// ─────────────────────────────────────────────────────────────
+function confetti() {
+  const cols = ['#7c6fff','#f472b6','#fbbf24','#4ade80','#60a5fa','#fb923c','#e879f9'];
+  for (let i = 0; i < 70; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-bit';
+      const size = 7 + Math.random() * 8;
+      el.style.cssText = [
+        `left:${Math.random()*100}vw`, `top:-14px`,
+        `width:${size}px`, `height:${size}px`,
+        `background:${cols[Math.floor(Math.random()*cols.length)]}`,
+        `border-radius:${Math.random()>.5?'50%':'3px'}`,
+        `animation-duration:${1.8+Math.random()*2}s`,
+        `animation-delay:${Math.random()*.6}s`,
+      ].join(';');
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 5000);
+    }, i * 25);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
